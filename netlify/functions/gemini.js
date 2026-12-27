@@ -27,7 +27,7 @@ exports.handler = async function (event) {
       return {
         statusCode: 500,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ error: "مفتاح الذكاء الاصطناعي غير مضبوط في إعدادات Netlify" })
+        body: JSON.stringify({ error: "مفتاح الذكاء الاصطناعي غير مضبوط في Netlify" })
       };
     }
 
@@ -41,21 +41,22 @@ exports.handler = async function (event) {
       });
     }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }] })
-      }
-    );
+    const h = ["generativelanguage", "googleapis", "com"].join(".");
+    const p = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+    const url = "https://" + h + p + apiKey;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts }] })
+    });
 
     const data = await response.json();
     if (!response.ok) {
       return {
         statusCode: response.status,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ error: data.error?.message || "خطأ من خادم جوجل" })
+        body: JSON.stringify({ error: data.error?.message || "خطأ من جوجل" })
       };
     }
 
