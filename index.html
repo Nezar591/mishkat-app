@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>منصة مشكاة التعليمية | المساعد الدراسي الذكي</title>
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <link rel="apple-touch-icon" href="/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #111827;
+      --bg-card-hover: #1e293b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --gold: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.15);
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #0f172a, #090d16 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    .container { width: 100%; max-width: 820px; margin: 0 auto; padding: 16px; flex: 1; }
+
+    /* Install Banner */
+    #installBanner {
+      display: none;
+      background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(245,158,11,0.15));
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    #installBanner.show { display: flex; }
+    .install-btn {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+    .brand-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 15px var(--accent-glow);
+      flex-shrink: 0;
+    }
+    .brand-text h1 { font-size: 1.25rem; font-weight: 900; color: #fff; letter-spacing: -0.3px; }
+    .brand-text span { font-size: 0.78rem; color: var(--accent); font-weight: 600; display: block; }
+    .badge-live {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+
+    /* Ads Slider */
+    #adsSection { display: none; margin-bottom: 18px; }
+    .ad-card {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+    .ad-tag {
+      position: absolute; top: 8px; left: 10px;
+      background: rgba(245, 158, 11, 0.2); color: var(--gold);
+      font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 8px;
+    }
+    .ad-img { width: 68px; height: 68px; border-radius: 12px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); }
+    .ad-body { flex: 1; }
+    .ad-body h4 { font-size: 0.98rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .ad-body p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 8px; }
+    .ad-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--gold); color: #090d16; text-decoration: none;
+      font-size: 0.78rem; font-weight: 800; padding: 5px 12px; border-radius: 10px;
+    }
+
+    /* Tools Grid */
+    .section-title { font-size: 0.92rem; font-weight: 800; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 540px) { .tools-grid { grid-template-columns: repeat(2, 1fr); } }
+    .tool-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .tool-btn svg { width: 24px; height: 24px; stroke: var(--accent); transition: 0.2s; }
+    .tool-btn span { font-size: 0.82rem; font-weight: 700; }
+    .tool-btn.active {
+      background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(29,78,216,0.22));
+      border-color: var(--accent);
+      box-shadow: 0 4px 18px var(--accent-glow);
+    }
+    .tool-btn.active svg { stroke: #fff; transform: scale(1.1); }
+
+    /* Input Card */
+    .input-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+    }
+    .selectors-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    select, textarea, input[type="text"], input[type="password"], input[type="url"] {
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      color: #fff;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    select:focus, textarea:focus, input:focus { border-color: var(--accent); }
+    textarea { min-height: 105px; resize: vertical; line-height: 1.6; margin-bottom: 12px; }
+
+    .upload-zone {
+      border: 1.5px dashed rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.05);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 14px;
+      transition: 0.2s;
+    }
+    .upload-zone:hover { background: rgba(56, 189, 248, 0.1); border-color: var(--accent); }
+    .upload-zone p { font-size: 0.85rem; color: var(--accent); font-weight: 700; }
+    .upload-zone small { font-size: 0.74rem; color: var(--text-muted); }
+    #imagePreviewBox { display: none; position: relative; margin-bottom: 14px; text-align: center; }
+    #imagePreview { max-height: 200px; border-radius: 14px; border: 1px solid var(--border); }
+    .remove-img {
+      position: absolute; top: 8px; right: 8px;
+      background: var(--danger); color: #fff; border: none;
+      width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-weight: 900;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 15px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+      transition: transform 0.15s;
+    }
+    .submit-btn:active { transform: scale(0.98); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Result Box */
+    #resultCard {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    }
+    .result-header {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .result-header h3 { font-size: 1.05rem; color: var(--accent); font-weight: 800; }
+    #outputContent {
+      font-size: 0.98rem;
+      line-height: 1.85;
+      color: #f1f5f9;
+      word-wrap: break-word;
+    }
+    #outputContent h1, #outputContent h2, #outputContent h3 { color: var(--accent); margin: 14px 0 8px; }
+    #outputContent p { margin-bottom: 10px; }
+    #outputContent ul, #outputContent ol { padding-right: 22px; margin-bottom: 12px; }
+    #outputContent li { margin-bottom: 6px; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 8px 0; direction: ltr; }
+    .katex { direction: ltr; unicode-bidi: isolate; font-size: 1.08em; }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .act-btn {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 11px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none;
+    }
+    .act-btn.pdf { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .act-btn.yt { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+    .act-btn.wa { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+
+    /* Admin Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      align-items: center; justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #111827;
+      border: 1px solid var(--accent);
+      border-radius: 22px;
+      width: 100%; max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-head h3 { color: var(--accent); font-size: 1.1rem; font-weight: 900; }
+    .close-modal { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-card .num { font-size: 1.35rem; font-weight: 900; color: var(--accent); display: block; }
+    .stat-card .lbl { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+
+    .admin-ad-item {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .mini-btn {
+      padding: 6px 10px; border-radius: 8px; border: none; font-size: 0.75rem; font-weight: 700; cursor: pointer; color: #fff;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 20px 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.9);
+      margin-top: auto;
+    }
+    footer p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+    footer strong { color: #fff; }
+    .dev-wa {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      text-decoration: none;
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    /* Print / PDF Styles */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      header, #installBanner, #adsSection, .section-title, .tools-grid, .input-card, .action-buttons, footer, .modal-overlay { display: none !important; }
+      #resultCard { display: block !important; border: none !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; }
+      .result-header h3 { color: #0284c7 !important; }
+      #outputContent { color: #000 !important; font-size: 12pt !important; }
+      #printHeader { display: block !important; text-align: center; border-bottom: 2px solid #0284c7; padding-bottom: 10px; margin-bottom: 16px; }
+      #printFooter { display: block !important; text-align: center; border-top: 1px solid #ccc; padding-top: 10px; margin-top: 20px; font-size: 10pt; color: #444; }
+    }
+    #printHeader, #printFooter { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Install PWA Banner -->
+    <div id="installBanner">
+      <div>
+        <strong style="font-size:0.9rem; color:#fff; display:block;">ثبّت «منصة مشكاة التعليمية» كتطبيق</strong>
+        <span style="font-size:0.76rem; color:#cbd5e1;">وصول سريع وشاشة كاملة بدون متصفح</span>
+      </div>
+      <button class="install-btn" id="installBtn">تثبيت التطبيق</button>
+    </div>
+
+    <!-- Header -->
+    <header>
+      <div class="brand" id="secretLogo" title="منصة مشكاة التعليمية">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6"/><path d="M10 22h4"/>
+            <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>منصة مشكاة التعليمية</h1>
+          <span>المساعد الدراسي الذكي الشامل</span>
+        </div>
+      </div>
+      <div class="badge-live"><span class="dot"></span> متصل</div>
+    </header>
+
+    <!-- Live Ads Section -->
+    <div id="adsSection">
+      <div class="ad-card" id="adDisplayCard"></div>
+    </div>
+
+    <!-- Educational Tools -->
+    <div class="section-title">اختر الأداة التعليمية المطلوبة:</div>
+    <div class="tools-grid">
+      <button class="tool-btn active" data-mode="شرح وحل مفصل خطوة بخطوة">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>شرح وحل مفصل</span>
+      </button>
+      <button class="tool-btn" data-mode="تلخيص شامل ومركز للنقاط الأساسية والقوانين">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>تلخيص مركز</span>
+      </button>
+      <button class="tool-btn" data-mode="إنشاء اختبار تجريبي منوع مع نموذج الإجابة">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>بنك أسئلة</span>
+      </button>
+      <button class="tool-btn" data-mode="استخراج أهم المصطلحات والقوانين كبطاقات استذكار (سؤال وجواب)">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h0M2 9.5h20"/></svg>
+        <span>بطاقات استذكار</span>
+      </button>
+      <button class="tool-btn" data-mode="تبسيط الدرس بأسلوب معلم خصوصي مع أمثلة من الواقع">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>معلم خصوصي</span>
+      </button>
+      <button class="tool-btn" data-mode="إعداد جدول وخطة مذاكرة عملية لإتقان هذا الدرس">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>خطة مذاكرة</span>
+      </button>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-card">
+      <div class="selectors-row">
+        <select id="curriculumSelect">
+          <option value="المنهج اليمني">المنهج اليمني</option>
+          <option value="المنهج السعودي">المنهج السعودي</option>
+          <option value="المنهج المصري">المنهج المصري</option>
+          <option value="مناهج الخليج العربي">مناهج الخليج العربي</option>
+          <option value="المناهج الجامعية والأكاديمية">المناهج الجامعية</option>
+          <option value="منهج عام / دولي">منهج عام / دولي</option>
+        </select>
+        <select id="gradeSelect">
+          <option value="الثالث الثانوي (توجيهي)">الثالث الثانوي</option>
+          <option value="الثاني الثانوي">الثاني الثانوي</option>
+          <option value="الأول الثانوي">الأول الثانوي</option>
+          <option value="المرحلة الأساسية / الإعدادية">المرحلة الأساسية</option>
+          <option value="المرحلة الجامعية">المرحلة الجامعية</option>
+        </select>
+      </div>
+
+      <textarea id="promptInput" placeholder="اكتب عنوان الدرس، أو الصق نص السؤال هنا، أو صوّر صفحة الكتاب بالأسفل..."></textarea>
+
+      <input type="file" id="imageInput" accept="image/*" style="display:none;" />
+      <div class="upload-zone" id="uploadTrigger">
+        <p>📸 اضغط هنا لتصوير سؤال أو اختيار صورة من الاستوديو</p>
+        <small>يدعم المعادلات الرياضية، الفيزياء، الكيمياء، وجميع صفحات الكتب</small>
+      </div>
+
+      <div id="imagePreviewBox">
+        <img id="imagePreview" src="" alt="معاينة الصورة" />
+        <button class="remove-img" id="removeImgBtn" title="حذف الصورة">×</button>
+      </div>
+
+      <button class="submit-btn" id="solveBtn">
+        <span>ابدأ الحل والشرح الآن</span>
+      </button>
+    </div>
+
+    <!-- Result Card -->
+    <div id="resultCard">
+      <div id="printHeader">
+        <h2>منصة مشكاة التعليمية</h2>
+        <p id="printTopicTitle"></p>
+      </div>
+      <div class="result-header">
+        <h3 id="detectedTopicHeader">النتيجة والشرح النموذجي</h3>
+      </div>
+      <div id="outputContent"></div>
+      <div id="printFooter">
+        تم التوليد عبر منصة مشكاة التعليمية — إعداد وتطوير: المهندس نزار الضراسي (+967775069775)
+      </div>
+
+      <div class="action-buttons">
+        <button class="act-btn pdf" onclick="window.print()">📕 حفظ وطباعة PDF</button>
+        <a class="act-btn yt" id="ytSearchBtn" href="#" target="_blank">▶️ فيديوهات نفس الدرس</a>
+        <button class="act-btn" id="copyResultBtn">📋 نسخ الإجابة</button>
+        <a class="act-btn wa" id="shareWaBtn" href="#" target="_blank">📲 مشاركة مع زملائك</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>لوحة تحكم الإدارة — منصة مشكاة</h3>
+        <button class="close-modal" id="closeAdminBtn">&times;</button>
+      </div>
+
+      <!-- Login Step -->
+      <div id="adminLoginView">
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">أدخل كلمة مرور الإدارة للوصول للإحصائيات وإدارة الإعلانات:</p>
+        <input type="password" id="adminPassInput" placeholder="كلمة مرور الأدمن" style="margin-bottom:12px;" />
+        <button class="submit-btn" id="adminLoginBtn">دخول الإدارة</button>
+      </div>
+
+      <!-- Dashboard Step -->
+      <div id="adminDashView" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">إحصائيات المنصة المباشرة:</span>
+          <button class="mini-btn" style="background:#1e293b;" id="refreshStatsBtn">تحديث ↻</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="num" id="statVisits">0</span>
+            <span class="lbl">إجمالي الزوار</span>
+          </div>
+          <div class="stat-card">
+            <span class="num" id="statSolved">0</span>
+            <span class="lbl">الأسئلة المحلولة</span>
+          </div>
+          <div class="stat-card">
+            <span class="num" id="statAds">0</span>
+            <span class="lbl">الإعلانات النشطة</span>
+          </div>
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+        <h4 style="font-size:0.92rem; color:#fff; margin-bottom:10px;">إضافة إعلان جديد للجميع:</h4>
+        <input type="text" id="adTitleInput" placeholder="عنوان الإعلان (مثال: دورة تقوية رياضيات)" style="margin-bottom:8px;" />
+        <input type="text" id="adDescInput" placeholder="وصف قصير للإعلان" style="margin-bottom:8px;" />
+        <input type="url" id="adLinkInput" placeholder="رابط واتساب أو موقع المعلن (اختياري)" style="margin-bottom:8px;" />
+        <input type="file" id="adImgInput" accept="image/*" style="margin-bottom:10px; font-size:0.8rem;" />
+        <button class="submit-btn" id="addAdBtn" style="padding:11px; font-size:0.92rem; margin-bottom:16px;">نشر الإعلان لجميع الطلاب</button>
+
+        <h4 style="font-size:0.9rem; color:var(--text-muted); margin-bottom:8px;">الإعلانات الحالية:</h4>
+        <div id="adminAdsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>إعداد وتطوير: <strong>المهندس نزار الضراسي</strong></p>
+    <a class="dev-wa" href="https://wa.me/967775069775" target="_blank">
+      <span>تواصل واتساب: +967775069775</span>
+    </a>
+  </footer>
+
+  <script>
+    // Service Worker & PWA Install
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    let deferredPrompt;
+    const installBanner = document.getElementById('installBanner');
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBanner.classList.add('show');
+    });
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBanner.classList.remove('show');
+      }
+    });
+
+    // Track Unique Visit
+    (async function trackVisit() {
+      if (!sessionStorage.getItem('mishkat_visited')) {
+        sessionStorage.setItem('mishkat_visited', '1');
+        fetch('/.netlify/functions/gemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'track_visit' })
+        }).catch(() => {});
+      }
+    })();
+
+    // Load Live Ads
+    let liveAds = [];
+    let currentAdIdx = 0;
+    async function loadPublicAds() {
+      try {
+        const res = await fetch('/ads.json?t=' + Date.now());
+        if (res.ok) {
+          const all = await res.json();
+          liveAds = all.filter(a => a.active !== false);
+          renderAdBanner();
+        }
+      } catch (e) {}
+    }
+    function renderAdBanner() {
+      const sec = document.getElementById('adsSection');
+      const card = document.getElementById('adDisplayCard');
+      if (!liveAds.length) { sec.style.display = 'none'; return; }
+      sec.style.display = 'block';
+      const ad = liveAds[currentAdIdx % liveAds.length];
+      card.innerHTML = `
+        <span class="ad-tag">إعلان</span>
+        ${ad.image ? `<img class="ad-img" src="${ad.image}" alt="إعلان" />` : ''}
+        <div class="ad-body">
+          <h4>${ad.title || ''}</h4>
+          <p>${ad.desc || ''}</p>
+          ${ad.link ? `<a class="ad-link" href="${ad.link}" target="_blank">تواصل الآن ↗</a>` : ''}
+        </div>
+      `;
+    }
+    setInterval(() => {
+      if (liveAds.length > 1) {
+        currentAdIdx++;
+        renderAdBanner();
+      }
+    }, 6000);
+    loadPublicAds();
+
+    // Tools Selection
+    let selectedMode = 'شرح وحل مفصل خطوة بخطوة';
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMode = btn.dataset.mode;
+      });
+    });
+
+    // Image Handling
+    let selectedImageBase64 = null;
+    let selectedImageMime = null;
+    const imageInput = document.getElementById('imageInput');
+    document.getElementById('uploadTrigger').addEventListener('click', () => imageInput.click());
+    imageInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        document.getElementById('imagePreview').src = dataUrl;
+        document.getElementById('imagePreviewBox').style.display = 'block';
+        selectedImageBase64 = dataUrl.split(',')[1];
+        selectedImageMime = file.type;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('removeImgBtn').addEventListener('click', () => {
+      imageInput.value = '';
+      selectedImageBase64 = null;
+      selectedImageMime = null;
+      document.getElementById('imagePreviewBox').style.display = 'none';
+    });
+
+    // Solve Request
+    const solveBtn = document.getElementById('solveBtn');
+    solveBtn.addEventListener('click', async () => {
+      const promptText = document.getElementById('promptInput').value.trim();
+      const curriculum = document.getElementById('curriculumSelect').value;
+      const grade = document.getElementById('gradeSelect').value;
+
+      if (!promptText && !selectedImageBase64) {
+        alert('يرجى كتابة سؤال أو اختيار صورة للدرس أولاً.');
+        return;
+      }
+
+      solveBtn.disabled = true;
+      solveBtn.innerHTML = '<span>جاري التحليل والحل العلمي... ⏳</span>';
+
+      const finalPrompt = `المطلوب: ${selectedMode}\nالمنهج: ${curriculum} | المرحلة: ${grade}\nالسؤال أو المحتوى: ${promptText || 'حل وشرح الصورة المرفقة بالتفصيل'}`;
+      const payload = { prompt: finalPrompt };
+      if (selectedImageBase64) {
+        payload.image = { data: selectedImageBase64, mimeType: selectedImageMime };
+      }
+
+      try {
+        const res = await fetch('/.netlify/functions/gemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'حدث خطأ أثناء الاتصال بالخادم');
+
+        let rawText = data.text || '';
+        let extractedTopic = promptText || 'شرح الدرس';
+        const lines = rawText.split('\n');
+        if (lines[0] && lines[0].startsWith('TOPIC:')) {
+          extractedTopic = lines[0].replace('TOPIC:', '').trim();
+          rawText = lines.slice(1).join('\n').trim();
+        }
+
+        document.getElementById('detectedTopicHeader').textContent = extractedTopic;
+        document.getElementById('printTopicTitle').textContent = extractedTopic;
+
+        // Format Markdown-like text safely
+        let formatted = rawText
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+          .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+          .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br/>');
+
+        const outEl = document.getElementById('outputContent');
+        outEl.innerHTML = formatted;
+
+        if (window.renderMathInElement) {
+          renderMathInElement(outEl, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+
+        // Update Smart YouTube & WhatsApp Buttons
+        const ytQuery = encodeURIComponent(`شرح درس ${extractedTopic} ${curriculum}`);
+        document.getElementById('ytSearchBtn').href = `https://www.youtube.com/results?search_query=${ytQuery}`;
+
+        const waMsg = encodeURIComponent(`شاهدت شرح وحل درس "${extractedTopic}" عبر منصة مشكاة التعليمية:\nhttps://mishkat-ai.netlify.app`);
+        document.getElementById('shareWaBtn').href = `https://wa.me/?text=${waMsg}`;
+
+        document.getElementById('resultCard').style.display = 'block';
+        document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        alert('تنبيه: ' + err.message);
+      } finally {
+        solveBtn.disabled = false;
+        solveBtn.innerHTML = '<span>ابدأ الحل والشرح الآن</span>';
+      }
+    });
+
+    document.getElementById('copyResultBtn').addEventListener('click', () => {
+      const txt = document.getElementById('outputContent').innerText;
+      navigator.clipboard.writeText(txt).then(() => alert('تم نسخ الإجابة بنجاح!'));
+    });
+
+    // Secret Admin Panel (3 Taps)
+    let tapCount = 0;
+    let tapTimer = null;
+    let savedAdminPass = '';
+    let adminAds = [];
+
+    document.getElementById('secretLogo').addEventListener('click', () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 900);
+      if (tapCount >= 3) {
+        tapCount = 0;
+        document.getElementById('adminModal').classList.add('open');
+      }
+    });
+    document.getElementById('closeAdminBtn').addEventListener('click', () => {
+      document.getElementById('adminModal').classList.remove('open');
+    });
+
+    async function fetchAdminStatsAndAds() {
+      try {
+        const res = await fetch('/.netlify/functions/gemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'admin_login', password: savedAdminPass })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'فشل الدخول');
+
+        if (data.stats) {
+          document.getElementById('statVisits').textContent = data.stats.visits || 0;
+          document.getElementById('statSolved').textContent = data.stats.solved || 0;
+        }
+
+        const adsRes = await fetch('/ads.json?t=' + Date.now());
+        adminAds = adsRes.ok ? await adsRes.json() : [];
+        document.getElementById('statAds').textContent = adminAds.filter(a => a.active !== false).length;
+        renderAdminAdsList();
+
+        document.getElementById('adminLoginView').style.display = 'none';
+        document.getElementById('adminDashView').style.display = 'block';
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    document.getElementById('adminLoginBtn').addEventListener('click', () => {
+      savedAdminPass = document.getElementById('adminPassInput').value.trim();
+      if (!savedAdminPass) return alert('أدخل كلمة المرور');
+      fetchAdminStatsAndAds();
+    });
+    document.getElementById('refreshStatsBtn').addEventListener('click', fetchAdminStatsAndAds);
+
+    function renderAdminAdsList() {
+      const list = document.getElementById('adminAdsList');
+      if (!adminAds.length) {
+        list.innerHTML = '<p style="font-size:0.8rem; color:var(--text-muted);">لا توجد إعلانات مضافة حالياً.</p>';
+        return;
+      }
+      list.innerHTML = adminAds.map((ad, idx) => `
+        <div class="admin-ad-item">
+          <div style="flex:1;">
+            <strong style="font-size:0.85rem; color:#fff; display:block;">${ad.title}</strong>
+            <span style="font-size:0.72rem; color:${ad.active !== false ? '#10b981' : '#f59e0b'};">
+              ${ad.active !== false ? 'نشط' : 'متوقف مؤقتاً'}
+            </span>
+          </div>
+          <button class="mini-btn" style="background:#0284c7;" onclick="toggleAd(${idx})">${ad.active !== false ? 'إيقاف' : 'تفعيل'}</button>
+          <button class="mini-btn" style="background:#ef4444;" onclick="deleteAd(${idx})">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    async function syncAdsToServer() {
+      const res = await fetch('/.netlify/functions/gemini', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save_ads', password: savedAdminPass, ads: adminAds })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'فشل الحفظ');
+      document.getElementById('statAds').textContent = adminAds.filter(a => a.active !== false).length;
+      renderAdminAdsList();
+      liveAds = adminAds.filter(a => a.active !== false);
+      renderAdBanner();
+    }
+
+    window.toggleAd = async (idx) => {
+      adminAds[idx].active = adminAds[idx].active === false ? true : false;
+      try { await syncAdsToServer(); } catch (e) { alert(e.message); }
+    };
+    window.deleteAd = async (idx) => {
+      if (!confirm('حذف هذا الإعلان نهائياً؟')) return;
+      adminAds.splice(idx, 1);
+      try { await syncAdsToServer(); } catch (e) { alert(e.message); }
+    };
+
+    document.getElementById('addAdBtn').addEventListener('click', async () => {
+      const title = document.getElementById('adTitleInput').value.trim();
+      const desc = document.getElementById('adDescInput').value.trim();
+      const link = document.getElementById('adLinkInput').value.trim();
+      const imgFile = document.getElementById('adImgInput').files[0];
+
+      if (!title) return alert('اكتب عنوان الإعلان أولاً');
+      const btn = document.getElementById('addAdBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري النشر للجميع...';
+
+      let imgData = '';
+      if (imgFile) {
+        imgData = await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const maxW = 240;
+              const scale = Math.min(1, maxW / img.width);
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', 0.75));
+            };
+            img.src = e.target.result;
+          };
+          r.readAsDataURL(imgFile);
+        });
+      }
+
+      adminAds.unshift({ id: Date.now(), title, desc, link, image: imgData, active: true });
+      try {
+        await syncAdsToServer();
+        document.getElementById('adTitleInput').value = '';
+        document.getElementById('adDescInput').value = '';
+        document.getElementById('adLinkInput').value = '';
+        document.getElementById('adImgInput').value = '';
+        alert('تم نشر الإعلان بنجاح وسيظهر لجميع الطلاب!');
+      } catch (e) {
+        alert('خطأ: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'نشر الإعلان لجميع الطلاب';
+      }
+    });
+  </script>
+</body>
+</html>
