@@ -8,9 +8,50 @@ exports.handler = async function (event) {
     const adminPass = process.env.ADMIN_PASSWORD;
     const ghToken = process.env.GITHUB_TOKEN;
 
+    const apiHost = ["api", "github", "com"].join(".");
+    const ghHeaders = ghToken ? {
+      Authorization: `Bearer ${ghToken}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "Mishkat-App"
+    } : null;
+
+    async function updateStats(incVisit, incSolved) {
+      if (!ghHeaders) return { visits: 0, solved: 0 };
+      const statsUrl = `https://${apiHost}/repos/Nezar591/mishkat-app/contents/stats.json`;
+      let sha = undefined;
+      let stats = { visits: 0, solved: 0 };
+
+      try {
+        const res = await fetch(statsUrl, { headers: ghHeaders });
+        if (res.ok) {
+          const data = await res.json();
+          sha = data.sha;
+          stats = JSON.parse(Buffer.from(data.content, "base64").toString("utf8"));
+        }
+      } catch (e) {}
+
+      if (incVisit || incSolved) {
+        if (incVisit) stats.visits = (stats.visits || 0) + 1;
+        if (incSolved) stats.solved = (stats.solved || 0) + 1;
+        const contentBase64 = Buffer.from(JSON.stringify(stats, null, 2), "utf8").toString("base64");
+        await fetch(statsUrl, {
+          method: "PUT",
+          headers: ghHeaders,
+          body: JSON.stringify({ message: "Update stats", content: contentBase64, sha })
+        }).catch(() => {});
+      }
+      return stats;
+    }
+
+    if (body.action === "track_visit") {
+      const stats = await updateStats(true, false);
+      return { statusCode: 200, headers, body: JSON.stringify({ success: true, stats }) };
+    }
+
     if (body.action === "admin_login") {
       if (adminPass && body.password === adminPass) {
-        return { statusCode: 200, headers, body: JSON.stringify({ success: true }) };
+        const stats = await updateStats(false, false);
+        return { statusCode: 200, headers, body: JSON.stringify({ success: true, stats }) };
       }
       return { statusCode: 401, headers, body: JSON.stringify({ error: "كلمة سر الأدمن غير صحيحة" }) };
     }
@@ -19,18 +60,11 @@ exports.handler = async function (event) {
       if (!adminPass || body.password !== adminPass) {
         return { statusCode: 401, headers, body: JSON.stringify({ error: "غير مصرح لك" }) };
       }
-      if (!ghToken) {
+      if (!ghHeaders) {
         return { statusCode: 500, headers, body: JSON.stringify({ error: "مفتاح GITHUB_TOKEN غير مضبوط في Netlify" }) };
       }
 
-      const apiHost = ["api", "github", "com"].join(".");
       const fileUrl = `https://${apiHost}/repos/Nezar591/mishkat-app/contents/ads.json`;
-      const ghHeaders = {
-        Authorization: `Bearer ${ghToken}`,
-        Accept: "application/vnd.github+json",
-        "User-Agent": "Mishkat-App"
-      };
-
       let sha = undefined;
       const checkRes = await fetch(fileUrl, { headers: ghHeaders });
       if (checkRes.ok) {
@@ -85,6 +119,8 @@ TOPIC: [اسم المادة وعنوان الدرس الدقيق]
     if (!response.ok) {
       return { statusCode: response.status, headers, body: JSON.stringify({ error: data.error?.message || "خطأ من جوجل" }) };
     }
+
+    await updateStats(false, true);
 
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "لم يتم توليد إجابة.";
     return { statusCode: 200, headers, body: JSON.stringify({ text }) };
