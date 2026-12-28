@@ -1,5 +1,12 @@
 [
   {
+    "title": "دورة تدريبية",
+    "desc": "الاستاذه رنا",
+    "link": "",
+    "image": "",
+    "active": true
+  },
+  {
     "title": "E",
     "desc": "1",
     "link": "",
